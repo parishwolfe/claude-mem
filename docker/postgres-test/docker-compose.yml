@@ -1,0 +1,35 @@
+# Local Postgres instance for claude-mem team-shared-memory smoke tests.
+#
+# This is an opt-in dev harness. It is never required for the default SQLite
+# path; everything under src/services/sqlite/** continues to work without
+# this compose file.
+#
+# Usage:
+#   cd docker/postgres-test
+#   docker compose up -d
+#   # then export the matching env vars (see .env.example) and start the worker
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: claude-mem-postgres-test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${CLAUDE_MEM_POSTGRES_USER:-claude_mem}
+      POSTGRES_PASSWORD: ${CLAUDE_MEM_POSTGRES_PASSWORD:-claude_mem}
+      POSTGRES_DB: ${CLAUDE_MEM_POSTGRES_DATABASE:-claude_mem}
+    ports:
+      # Host port is intentionally non-default (54329) so this does not clash
+      # with a local Postgres on 5432. Match with CLAUDE_MEM_POSTGRES_PORT.
+      - "${CLAUDE_MEM_POSTGRES_PORT:-54329}:5432"
+    volumes:
+      - claude_mem_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${CLAUDE_MEM_POSTGRES_USER:-claude_mem} -d ${CLAUDE_MEM_POSTGRES_DATABASE:-claude_mem}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  claude_mem_pgdata:
+    name: claude_mem_pgdata
