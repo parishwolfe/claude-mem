@@ -76,6 +76,16 @@ export interface SettingsDefaults {
   CLAUDE_MEM_CHROMA_API_KEY: string;
   CLAUDE_MEM_CHROMA_TENANT: string;
   CLAUDE_MEM_CHROMA_DATABASE: string;
+  // Postgres backend (team-shared memory)
+  CLAUDE_MEM_POSTGRES_ENABLED: string;   // 'true' | 'false' — when 'true', worker uses Postgres instead of SQLite
+  CLAUDE_MEM_POSTGRES_URL: string;       // Optional full DSN override (e.g. postgres://user:pass@host:port/db); wins over parts when set
+  CLAUDE_MEM_POSTGRES_USER: string;
+  CLAUDE_MEM_POSTGRES_PASSWORD: string;
+  CLAUDE_MEM_POSTGRES_HOST: string;
+  CLAUDE_MEM_POSTGRES_PORT: string;
+  CLAUDE_MEM_POSTGRES_DATABASE: string;
+  CLAUDE_MEM_POSTGRES_SSL: string;       // 'disable' | 'prefer' | 'require' | 'verify-full'
+  CLAUDE_MEM_POSTGRES_POOL_MAX: string;
 }
 
 export class SettingsDefaultsManager {
@@ -147,6 +157,16 @@ export class SettingsDefaultsManager {
     CLAUDE_MEM_CHROMA_API_KEY: '',
     CLAUDE_MEM_CHROMA_TENANT: 'default_tenant',
     CLAUDE_MEM_CHROMA_DATABASE: 'default_database',
+    // Postgres backend — opt-in team-shared memory; SQLite stays the default
+    CLAUDE_MEM_POSTGRES_ENABLED: 'false',
+    CLAUDE_MEM_POSTGRES_URL: '',
+    CLAUDE_MEM_POSTGRES_USER: 'claude_mem',
+    CLAUDE_MEM_POSTGRES_PASSWORD: '',
+    CLAUDE_MEM_POSTGRES_HOST: '127.0.0.1',
+    CLAUDE_MEM_POSTGRES_PORT: '5432',
+    CLAUDE_MEM_POSTGRES_DATABASE: 'claude_mem',
+    CLAUDE_MEM_POSTGRES_SSL: 'prefer',
+    CLAUDE_MEM_POSTGRES_POOL_MAX: '10',
   };
 
   /**
